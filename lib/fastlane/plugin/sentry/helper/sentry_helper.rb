@@ -65,12 +65,14 @@ module Fastlane
       end
 
       # sentry-cli v4 replaces `--wait-for <seconds>` with `--wait=<seconds>`, and v3 rejects `--wait=<seconds>`.
+      # v4's `--wait=0` waits with no limit, so a zero limit drops the flag instead.
       def self.wait_for_args(sentry_cli_path, sub_command)
         index = sub_command.index('--wait-for')
         return sub_command if index.nil? || self.sentry_cli_version(sentry_cli_path) < Gem::Version.new('4')
 
         args = sub_command.dup
-        args[index, 2] = "--wait=#{args[index + 1]}"
+        seconds = args[index + 1]
+        args[index, 2] = seconds.to_i.zero? ? [] : "--wait=#{seconds}"
         args
       end
 

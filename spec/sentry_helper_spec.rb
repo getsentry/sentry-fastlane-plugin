@@ -24,6 +24,14 @@ describe Fastlane::Helper::SentryHelper do
 
       described_class.call_sentry_cli({}, ["debug-files", "upload", "--wait-for", 60, "dir"])
     end
+
+    it "omits the wait flag for a zero limit on sentry-cli v4" do
+      expect(described_class).to receive(:find_and_check_sentry_cli_path!).and_return('path')
+      expect(described_class).to receive(:`).with("path --version").and_return("sentry 4.0.0")
+      expect(Open3).to receive(:popen3).with(anything, "path debug-files upload dir")
+
+      described_class.call_sentry_cli({}, ["debug-files", "upload", "--wait-for", 0, "dir"])
+    end
   end
 
   describe "find_and_check_sentry_cli_path!" do
