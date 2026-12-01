@@ -5,11 +5,11 @@ module Fastlane
     class SentryHelper
       def self.find_and_check_sentry_cli_path!(params)
         bundled_sentry_cli_path = self.bundled_sentry_cli_path
-        bundled_sentry_cli_version = Gem::Version.new(`#{bundled_sentry_cli_path} --version`.scan(/(?:\d+\.?){3}/).first)
+        bundled_sentry_cli_version = self.sentry_cli_version(bundled_sentry_cli_path)
 
         sentry_cli_path = params[:sentry_cli_path] || bundled_sentry_cli_path
 
-        sentry_cli_version = Gem::Version.new(`#{sentry_cli_path} --version`.scan(/(?:\d+\.?){3}/).first)
+        sentry_cli_version = self.sentry_cli_version(sentry_cli_path)
 
         if sentry_cli_version < bundled_sentry_cli_version
           UI.user_error!("Your sentry-cli is outdated, please upgrade to at least version #{bundled_sentry_cli_version} and start your lane again!")
@@ -21,7 +21,7 @@ module Fastlane
 
       def self.call_sentry_cli(params, sub_command)
         sentry_path = self.find_and_check_sentry_cli_path!(params)
-        command = [sentry_path] + sub_command
+        command = [sentry_path] + self.wait_for_args(sentry_path, sub_command)
         UI.message "Starting sentry-cli..."
         require 'open3'
 
@@ -58,6 +58,20 @@ module Fastlane
           err_reader.join
           out_reader.value
         end
+      end
+
+      def self.sentry_cli_version(sentry_cli_path)
+        Gem::Version.new(`#{sentry_cli_path} --version`.scan(/(?:\d+\.?){3}/).first)
+      end
+
+      # sentry-cli v4 replaces `--wait-for <seconds>` with `--wait=<seconds>`, and v3 rejects `--wait=<seconds>`.
+      def self.wait_for_args(sentry_cli_path, sub_command)
+        index = sub_command.index('--wait-for')
+        return sub_command if index.nil? || self.sentry_cli_version(sentry_cli_path) < Gem::Version.new('4')
+
+        args = sub_command.dup
+        args[index, 2] = "--wait=#{args[index + 1]}"
+        args
       end
 
       def self.bundled_sentry_cli_path

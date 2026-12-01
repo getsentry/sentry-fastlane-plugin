@@ -8,6 +8,22 @@ describe Fastlane::Helper::SentryHelper do
 
       described_class.call_sentry_cli(options, ["subcommand"])
     end
+
+    it "passes --wait-for to sentry-cli v3" do
+      expect(described_class).to receive(:find_and_check_sentry_cli_path!).and_return('path')
+      expect(described_class).to receive(:`).with("path --version").and_return("sentry-cli 3.8.2")
+      expect(Open3).to receive(:popen3).with(anything, "path debug-files upload --wait-for 60 dir")
+
+      described_class.call_sentry_cli({}, ["debug-files", "upload", "--wait-for", 60, "dir"])
+    end
+
+    it "passes --wait=<seconds> to sentry-cli v4" do
+      expect(described_class).to receive(:find_and_check_sentry_cli_path!).and_return('path')
+      expect(described_class).to receive(:`).with("path --version").and_return("sentry 4.0.0")
+      expect(Open3).to receive(:popen3).with(anything, "path debug-files upload --wait\\=60 dir")
+
+      described_class.call_sentry_cli({}, ["debug-files", "upload", "--wait-for", 60, "dir"])
+    end
   end
 
   describe "find_and_check_sentry_cli_path!" do
