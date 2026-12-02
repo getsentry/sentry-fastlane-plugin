@@ -85,7 +85,7 @@ describe Fastlane do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
         expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).and_return(cli_output)
         allow(Fastlane::UI).to receive(:success)
-        expect(Fastlane::UI).to receive(:success).with("View the build in Sentry: #{build_url}")
+        expect(Fastlane::UI).to receive(:success).with("Build URL: #{build_url}")
 
         result = described_class.new.parse("lane :test do
           sentry_upload_build(
@@ -641,6 +641,39 @@ describe Fastlane do
               ipa_path: '#{mock_ipa_path}',
               dsym_path: '#{mock_dsym_path}')
           end").runner.execute(:test)
+        end
+
+        it "prints the build URL before the dSYM upload" do
+          mock_ipa_path = './assets/Test.ipa'
+          mock_dsym_path = './assets/SwiftExample.app.dSYM.zip'
+          build_url = 'https://test-org.sentry.io/preprod/test-project/42'
+
+          Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::XCODEBUILD_ARCHIVE] = nil
+          allow(File).to receive(:exist?).and_call_original
+          allow(File).to receive(:exist?).with(mock_ipa_path).and_return(true)
+          allow(File).to receive(:exist?).with(mock_dsym_path).and_return(true)
+          allow(File).to receive(:extname).and_call_original
+          allow(File).to receive(:extname).with(mock_ipa_path).and_return('.ipa')
+
+          expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
+          allow(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli) do |_params, command|
+            raise "dSYM upload failed" if command[0] == "debug-files"
+
+            "- #{mock_ipa_path} (#{build_url})"
+          end
+          allow(Fastlane::UI).to receive(:success)
+          expect(Fastlane::UI).to receive(:success).with("Build URL: #{build_url}")
+
+          expect do
+            described_class.new.parse("lane :test do
+              sentry_upload_build(
+                auth_token: 'test-token',
+                org_slug: 'test-org',
+                project_slug: 'test-project',
+                ipa_path: '#{mock_ipa_path}',
+                dsym_path: '#{mock_dsym_path}')
+            end").runner.execute(:test)
+          end.to raise_error("dSYM upload failed")
         end
 
         it "skips missing dSYM paths" do

@@ -4,11 +4,7 @@
 
 ### Features
 
-- `sentry_upload_build` now prints the URL of the uploaded build at the end of the action and returns it, so lanes can use it:
-
-  ```ruby
-  build_url = sentry_upload_build(ipa_path: "./build/MyApp.ipa")
-  ```
+- `sentry_upload_build` prints and returns the URL of the uploaded build ([#572](https://github.com/getsentry/sentry-fastlane-plugin/pull/572))
 
 ### Fixes
 

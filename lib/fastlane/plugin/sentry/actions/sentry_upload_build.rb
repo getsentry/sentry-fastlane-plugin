@@ -57,11 +57,10 @@ module Fastlane
 
         output = Helper::SentryHelper.call_sentry_cli(params, command)
         UI.success("Successfully uploaded build file: #{build_path}")
+        build_url = extract_build_url(output)
+        UI.success("Build URL: #{build_url}") if build_url
 
         upload_dsyms(params, dsym_paths)
-
-        build_url = extract_build_url(output)
-        UI.success("View the build in Sentry: #{build_url}") if build_url
         build_url
       end
 
@@ -151,7 +150,7 @@ module Fastlane
       end
 
       def self.return_value
-        "The URL of the uploaded build in Sentry, or nil if sentry-cli did not print one"
+        "The Sentry URL of the uploaded build, or nil if sentry-cli did not print one"
       end
 
       def self.authors
