@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Pass `--wait=<seconds>` instead of `--wait-for` to sentry-cli v4, which replaces `--wait-for` with `--wait[=seconds]`. `wait_for: 0` passes no wait flag to `debug-files upload` and `--no-wait` to `sourcemaps upload` on v4 ([#571](https://github.com/getsentry/sentry-fastlane-plugin/pull/571))
+
 ## 2.8.1
 
 ### Dependencies
