@@ -74,6 +74,50 @@ describe Fastlane do
         end").runner.execute(:test)
       end
 
+      it "prints and returns the build URL from sentry-cli output" do
+        mock_path = './assets/Test.xcarchive'
+        build_url = 'https://test-org.sentry.io/preprod/test-project/42'
+        cli_output = "Successfully uploaded 1 file to Sentry- #{mock_path} (#{build_url})"
+
+        allow(File).to receive(:exist?).with(mock_path).and_return(true)
+        allow(File).to receive(:extname).with(mock_path).and_return('.xcarchive')
+
+        expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).and_return(cli_output)
+        allow(Fastlane::UI).to receive(:success)
+        expect(Fastlane::UI).to receive(:success).with("View the build in Sentry: #{build_url}")
+
+        result = described_class.new.parse("lane :test do
+          sentry_upload_build(
+            auth_token: 'test-token',
+            org_slug: 'test-org',
+            project_slug: 'test-project',
+            xcarchive_path: '#{mock_path}')
+        end").runner.execute(:test)
+
+        expect(result).to eq(build_url)
+      end
+
+      it "returns nil when sentry-cli output has no build URL" do
+        mock_path = './assets/Test.xcarchive'
+
+        allow(File).to receive(:exist?).with(mock_path).and_return(true)
+        allow(File).to receive(:extname).with(mock_path).and_return('.xcarchive')
+
+        expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).and_return("Successfully uploaded 3 files to Sentry")
+
+        result = described_class.new.parse("lane :test do
+          sentry_upload_build(
+            auth_token: 'test-token',
+            org_slug: 'test-org',
+            project_slug: 'test-project',
+            xcarchive_path: '#{mock_path}')
+        end").runner.execute(:test)
+
+        expect(result).to be_nil
+      end
+
       it "uses SharedValues::XCODEBUILD_ARCHIVE as default if xcarchive_path is not provided" do
         require 'fastlane'
         mock_path = './assets/Test.xcarchive'

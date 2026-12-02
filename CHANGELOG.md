@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Features
+
+- `sentry_upload_build` now prints the URL of the uploaded build at the end of the action and returns it, so lanes can use it:
+
+  ```ruby
+  build_url = sentry_upload_build(ipa_path: "./build/MyApp.ipa")
+  ```
+
 ### Fixes
 
 - Pass `--wait=<seconds>` instead of `--wait-for` to sentry-cli v4, which replaces `--wait-for` with `--wait[=seconds]`. `wait_for: 0` passes no wait flag to `debug-files upload` and `--no-wait` to `sourcemaps upload` on v4 ([#571](https://github.com/getsentry/sentry-fastlane-plugin/pull/571))
