@@ -10,32 +10,13 @@ module Fastlane
         version = "#{params[:app_identifier]}@#{params[:version]}" if params[:app_identifier]
         version = "#{version}+#{params[:build]}" if params[:build]
 
-        sourcemaps = params[:sourcemap]
-
-        command = [
-          "sourcemaps",
-          "upload",
-          "--release",
-          version
-        ]
-        command += sourcemaps
-
-        command.push('--no-rewrite') unless params[:rewrite]
-        command.push('--strip-prefix').push(params[:strip_prefix]) if params[:strip_prefix]
-        command.push('--strip-common-prefix') if params[:strip_common_prefix]
-        command.push('--url-prefix').push(params[:url_prefix]) unless params[:url_prefix].nil?
-        command.push('--url-suffix').push(params[:url_suffix]) unless params[:url_suffix].nil?
-        command.push('--dist').push(params[:dist]) unless params[:dist].nil?
-        command.push('--note').push(params[:note]) unless params[:note].nil?
-        command.push('--validate') if params[:validate]
-        command.push('--decompress') if params[:decompress]
-        command.push('--wait') if params[:wait]
-        command.push('--wait-for').push(params[:wait_for]) unless params[:wait_for].nil?
-        command.push('--no-sourcemap-reference') if params[:no_sourcemap_reference]
-        command.push('--debug-id-reference') if params[:debug_id_reference]
-        command.push('--bundle').push(params[:bundle]) unless params[:bundle].nil?
-        command.push('--bundle-sourcemap').push(params[:bundle_sourcemap]) unless params[:bundle_sourcemap].nil?
-        command.push('--strict') if params[:strict]
+        args = ["--release", version]
+        args.push('--no-rewrite') unless params[:rewrite]
+        args.push('--strip-prefix').push(params[:strip_prefix]) if params[:strip_prefix]
+        args.push('--strip-common-prefix') if params[:strip_common_prefix]
+        args.push('--url-prefix').push(params[:url_prefix]) unless params[:url_prefix].nil?
+        args.push('--dist').push(params[:dist]) unless params[:dist].nil?
+        args += Helper::SentryHelper.wait_args(params)
 
         unless params[:ignore].nil?
           # normalize to array
@@ -49,24 +30,41 @@ module Fastlane
             true
           end
           params[:ignore].each do |pattern|
-            command.push('--ignore').push(pattern)
+            args.push('--ignore').push(pattern)
           end
         end
 
-        command.push('--ignore-file').push(params[:ignore_file]) unless params[:ignore_file].nil?
+        args.push('--ignore-file').push(params[:ignore_file]) unless params[:ignore_file].nil?
 
-        unless params[:ext].nil?
-          # normalize to array
-          unless params[:ext].kind_of?(Enumerable)
-            params[:ext] = [params[:ext]]
-          end
-          params[:ext].each do |extension|
-            command.push('--ext').push(extension)
-          end
+        # Sentry CLI v4 only considers .js, .cjs and .mjs by default, so keep v3's React Native bundle extensions
+        Array(params[:ext] || DEFAULT_EXTENSIONS).each do |extension|
+          args.push('--ext').push(extension)
         end
 
-        Helper::SentryHelper.call_sentry_cli(params, command)
+        Helper::SentryHelper.warn_ignored_params(params, [:url_suffix, :note, :validate, :decompress, :no_sourcemap_reference, :bundle, :bundle_sourcemap, :strict])
+        Helper::SentryHelper.warn_ignored_params(params, [:debug_id_reference], 'is what Sentry CLI v4 always does')
+
+        upload_targets(params[:sourcemap]).each do |target|
+          Helper::SentryHelper.call_sentry_cli(params, ["sourcemap", "upload", target] + args)
+        end
         UI.success("Successfully uploaded files to release: #{version}")
+      end
+
+      DEFAULT_EXTENSIONS = ['js', 'cjs', 'mjs', 'jsbundle', 'bundle']
+
+      # Sentry CLI v4 uploads one directory or glob per call, and only uploads JS files with their sourcemap.
+      # Files in the same directory become one glob that names both files of each pair, such as
+      # `dir/{main.jsbundle,main.jsbundle.map}`, because a brace with a single name is not a glob.
+      def self.upload_targets(paths)
+        directories, files = paths.partition { |path| File.directory?(path) }
+        globs = files.group_by { |path| File.dirname(path) }.map do |dir, dir_files|
+          names = dir_files.flat_map do |file|
+            js = File.basename(file).delete_suffix('.map')
+            [js, "#{js}.map"]
+          end
+          File.join(dir, "{#{names.uniq.join(',')}}")
+        end
+        directories + globs
       end
 
       #####################################################
@@ -101,7 +99,7 @@ module Fastlane
                                        description: "Distribution in release",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :sourcemap,
-                                       description: "Path or an array of paths to the sourcemap(s) to upload",
+                                       description: "Path or an array of paths to upload: directories, or JS files and their sourcemaps. Sentry CLI v4 uploads a JS file only with its sourcemap, which must be in the same directory",
                                        type: Array,
                                        verify_block: proc do |values|
                                          [*values].each do |value|
@@ -109,7 +107,7 @@ module Fastlane
                                          end
                                        end),
           FastlaneCore::ConfigItem.new(key: :rewrite,
-                                       description: "Rewrite the sourcemaps before upload",
+                                       description: "Inject debug IDs into the JS files and sourcemaps before upload. Sentry CLI v4 changes the files on disk",
                                        default_value: false,
                                        is_string: false,
                                        optional: true),
@@ -131,17 +129,17 @@ module Fastlane
                                        description: "Sets a URL prefix in front of all files",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :url_suffix,
-                                       description: "Sets a URL suffix to append to all filenames",
+                                       description: "Sets a URL suffix to append to all filenames. Ignored, because Sentry CLI v4 has no equivalent",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :note,
-                                       description: "Adds an optional note to the uploaded artifact bundle",
+                                       description: "Adds an optional note to the uploaded artifact bundle. Ignored, because Sentry CLI v4 has no equivalent",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :validate,
-                                       description: "Enable basic sourcemap validation",
+                                       description: "Enable basic sourcemap validation. Ignored, because Sentry CLI v4 has no equivalent",
                                        is_string: false,
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :decompress,
-                                       description: "Enable files gzip decompression prior to upload",
+                                       description: "Enable files gzip decompression prior to upload. Ignored, because Sentry CLI v4 has no equivalent",
                                        is_string: false,
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :wait,
@@ -157,30 +155,30 @@ module Fastlane
                                        description: "Disable emitting of automatic sourcemap references. By default the \
                                        tool will store a 'Sourcemap' header with minified files so that sourcemaps \
                                        are located automatically if the tool can detect a link. If this causes issues \
-                                       it can be disabled",
+                                       it can be disabled. Ignored, because Sentry CLI v4 has no equivalent",
                                        is_string: false,
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :debug_id_reference,
                                        description: "Enable emitting of automatic debug id references. By default Debug ID \
                                        reference has to be present both in the source and the related sourcemap. But in \
                                        cases of binary bundles, the tool can't verify presence of the Debug ID. This flag \
-                                       allows use of Debug ID from the linked sourcemap",
+                                       allows use of Debug ID from the linked sourcemap. Ignored, because Sentry CLI v4 always does this",
                                        is_string: false,
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :bundle,
-                                       description: "Path to the application bundle (indexed, file, or regular)",
+                                       description: "Path to the application bundle (indexed, file, or regular). Ignored, because Sentry CLI v4 has no equivalent",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :bundle_sourcemap,
-                                       description: "Path to the bundle sourcemap",
+                                       description: "Path to the bundle sourcemap. Ignored, because Sentry CLI v4 has no equivalent",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :ext,
                                        description: "Set the file extensions that are considered for upload. This overrides \
                                        the default extensions. To add an extension, all default extensions must be repeated. \
-                                       Specify once per extension. Defaults to: js, cjs, mjs, map, jsbundle, bundle",
+                                       Specify once per extension. Defaults to: js, cjs, mjs, jsbundle, bundle",
                                        type: Array,
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :strict,
-                                       description: "Fail with a non-zero exit code if the specified source map file cannot be uploaded",
+                                       description: "Fail with a non-zero exit code if the specified source map file cannot be uploaded. Ignored, because Sentry CLI v4 has no equivalent",
                                        is_string: false,
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :ignore,

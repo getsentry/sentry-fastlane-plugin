@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Breaking Changes
+
+The plugin now runs [Sentry CLI v4](https://cli.sentry.dev) instead of sentry-cli v3. See the [migration guide](https://github.com/getsentry/sentry-fastlane-plugin#migrating-from-sentry-fastlane-plugin-v2-to-v3):
+
+- **Sentry CLI is downloaded, not bundled**: The first action that needs Sentry CLI downloads the build for the host from `downloads.sentry-cdn.com`, checks its pinned SHA-256, and caches it in `${XDG_CACHE_HOME:-~/.cache}/fastlane-plugin-sentry/sentry-cli/<version>`. The gem no longer ships binaries. 32-bit Linux and Windows are no longer supported. Use `sentry_cli_path` on machines without internet access.
+- **`sentry_cli_path` must point to Sentry CLI v4** (`sentry`), at least the pinned version. To keep using sentry-cli v3, stay on 2.x.
+- **`sentry.properties` is not read**, and neither are the `[http]` proxy options of `.sentryclirc`. Use the action parameters, `SENTRY_*` environment variables, or `HTTPS_PROXY`.
+- **`sentry_upload_sourcemap` uploads JS files only together with their sourcemaps**, which must be in the same directory. With `rewrite: true`, Sentry CLI v4 injects debug IDs into the files on disk.
+- **Parameters without a Sentry CLI v4 equivalent are ignored with a warning**: `url_suffix`, `note`, `validate`, `decompress`, `no_sourcemap_reference`, `debug_id_reference`, `bundle`, `bundle_sourcemap`, and `strict` in `sentry_upload_sourcemap`, `symbol_maps` in `sentry_debug_files_upload`, and `ignore_missing` in `sentry_set_commits`.
+- **The `bcsymbolmap` type of `sentry_debug_files_upload` has been removed**, and `dxil` has been added.
+
 ### Dependencies
 
 - Bump CLI from v3.8.2 to v3.8.3 ([#573](https://github.com/getsentry/sentry-fastlane-plugin/pull/573))

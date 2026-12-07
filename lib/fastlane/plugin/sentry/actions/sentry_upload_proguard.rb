@@ -10,7 +10,8 @@ module Fastlane
         UI.user_error!("Mapping file does not exist at path: #{mapping_path}") unless File.exist? mapping_path
 
         command = [
-          "upload-proguard",
+          "proguard",
+          "upload",
           mapping_path
         ]
 

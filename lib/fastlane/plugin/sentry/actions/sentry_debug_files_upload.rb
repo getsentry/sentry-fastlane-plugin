@@ -29,14 +29,13 @@ module Fastlane
         command.push('--no-sources') unless params[:no_sources].nil?
         command.push('--id').push(params[:id]) unless params[:id].nil?
         command.push('--require-all') unless params[:require_all].nil?
-        command.push('--symbol-maps').push(params[:symbol_maps]) unless params[:symbol_maps].nil?
         command.push('--derived-data') unless params[:derived_data].nil?
         command.push('--no-zips') unless params[:no_zips].nil?
         command.push('--no-upload') unless params[:no_upload].nil?
         command.push('--include-sources') if params[:include_sources] == true
-        command.push('--wait') unless params[:wait].nil?
-        command.push('--wait-for').push(params[:wait_for]) unless params[:wait_for].nil?
         command.push('--il2cpp-mapping') unless params[:il2cpp_mapping].nil?
+        command += Helper::SentryHelper.wait_args(params)
+        Helper::SentryHelper.warn_ignored_params(params, [:symbol_maps])
 
         Helper::SentryHelper.call_sentry_cli(params, command)
         UI.success("Successfully ran debug-files upload")
@@ -69,7 +68,7 @@ module Fastlane
                                        type.  By default, all types are considered",
                                        optional: true,
                                        verify_block: proc do |value|
-                                         UI.user_error! "Invalid value '#{value}'" unless ['bcsymbolmap', 'breakpad', 'dsym', 'elf', 'jvm', 'pdb', 'pe', 'portablepdb', 'sourcebundle', 'wasm'].include? value
+                                         UI.user_error! "Invalid value '#{value}'" unless ['breakpad', 'dsym', 'dxil', 'elf', 'jvm', 'pdb', 'pe', 'portablepdb', 'sourcebundle', 'wasm'].include? value
                                        end),
           FastlaneCore::ConfigItem.new(key: :no_unwind,
                                        description: "Do not scan for stack unwinding information. Specify \
@@ -105,8 +104,7 @@ module Fastlane
           FastlaneCore::ConfigItem.new(key: :symbol_maps,
                                        description: "Optional path to BCSymbolMap files which are used to \
                                        resolve hidden symbols in dSYM files downloaded from \
-                                       iTunes Connect. This requires the dsymutil tool to be \
-                                       available",
+                                       iTunes Connect. Ignored, because Sentry CLI v4 does not support BCSymbolMap files",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :derived_data,
                                        description: "Search for debug symbols in Xcode's derived data",

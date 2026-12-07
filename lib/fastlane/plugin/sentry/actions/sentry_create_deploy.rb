@@ -11,16 +11,15 @@ module Fastlane
         version = "#{version}+#{params[:build]}" if params[:build]
 
         command = [
-          "releases",
-          "deploys",
-          version,
-          "new"
+          "release",
+          "deploy",
+          Helper::SentryHelper.release_arg(params, version),
+          params[:env]
         ]
-        command.push('--env').push(params[:env]) unless params[:env].nil?
-        command.push('--name').push(params[:name]) unless params[:name].nil?
+        command.push(params[:name]) unless params[:name].nil?
         command.push('--url').push(params[:deploy_url]) unless params[:deploy_url].nil?
-        command.push('--started').push(params[:started]) unless params[:started].nil?
-        command.push('--finished').push(params[:finished]) unless params[:finished].nil?
+        command.push('--started').push(Helper::SentryHelper.iso8601(params[:started])) unless params[:started].nil?
+        command.push('--finished').push(Helper::SentryHelper.iso8601(params[:finished])) unless params[:finished].nil?
         command.push('--time').push(params[:time]) unless params[:time].nil?
 
         Helper::SentryHelper.call_sentry_cli(params, command)
@@ -67,11 +66,11 @@ module Fastlane
                                        description: "Optional URL that points to the deployment",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :started,
-                                       description: "Optional unix timestamp when the deployment started",
+                                       description: "Optional unix timestamp or ISO 8601 time when the deployment started",
                                        is_string: false,
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :finished,
-                                       description: "Optional unix timestamp when the deployment finished",
+                                       description: "Optional unix timestamp or ISO 8601 time when the deployment finished",
                                        is_string: false,
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :time,

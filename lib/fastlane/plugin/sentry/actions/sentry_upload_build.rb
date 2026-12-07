@@ -210,7 +210,7 @@ module Fastlane
             next
           end
 
-          command = ["debug-files", "upload", File.absolute_path(path), "--type", "dsym"]
+          command = ["debug-files", "upload", File.absolute_path(path), "--type", "dsym", "--no-wait"]
           Helper::SentryHelper.call_sentry_cli(params, command)
           uploaded_count += 1
         end

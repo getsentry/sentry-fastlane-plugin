@@ -11,15 +11,16 @@ module Fastlane
         version = "#{version}+#{params[:build]}" if params[:build]
 
         command = [
-          "releases",
+          "release",
           "set-commits",
-          version
+          Helper::SentryHelper.release_arg(params, version)
         ]
 
         command.push('--auto') if params[:auto]
         command.push('--clear') if params[:clear]
-        command.push('--ignore-missing') if params[:ignore_missing]
-        command.push('--local') if params[:local]
+        # Without a mode, v3 read local git history and v4 asks the repository integration first, so keep v3's default
+        command.push('--local') if params[:local] || !(params[:auto] || params[:clear] || params[:commit])
+        Helper::SentryHelper.warn_ignored_params(params, [:ignore_missing])
         command.push('--initial-depth').push(params[:initial_depth]) unless params[:initial_depth].nil?
         command.push('--commit').push(params[:commit]) unless params[:commit].nil?
 
@@ -64,15 +65,15 @@ module Fastlane
                                        is_string: false,
                                        default_value: false),
           FastlaneCore::ConfigItem.new(key: :commit,
-                                       description: "Commit spec, see `sentry-cli releases help set-commits` for more information",
+                                       description: "Commit spec, see `sentry release set-commits --help` for more information",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :ignore_missing,
-                                       description: "When enabled, if the previous release commit was not found in the repository, will create a release with the default commits count (or the one specified with `--initial-depth`) instead of failing the command",
+                                       description: "When enabled, if the previous release commit was not found in the repository, will create a release with the default commits count (or the one specified with `--initial-depth`) instead of failing the command. Ignored, because Sentry CLI v4 has no equivalent",
                                        is_string: false,
                                        default_value: false),
           FastlaneCore::ConfigItem.new(key: :local,
                                        description: "Set commits of a release from local git. This requires that the command \
-                                       is run from within a git repository. sentry-cli will then automatically find \
+                                       is run from within a git repository. Sentry CLI will then automatically find \
                                        remotely configured repositories and discover commits",
                                        is_string: false,
                                        optional: true),

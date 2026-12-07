@@ -74,19 +74,19 @@ The `SENTRY_DSYM_PATH` environment variable may be used in place of the `dsym_pa
 
 Further options:
 
-- **type**: Optional. Only consider debug information files of the given type. By default, all types are considered. Valid options: 'bcsymbolmap', 'breakpad', 'dsym', 'elf', 'jvm', 'pdb', 'pe', 'portablepdb', 'sourcebundle', 'wasm'.
+- **type**: Optional. Only consider debug information files of the given type. By default, all types are considered. Valid options: 'breakpad', 'dsym', 'dxil', 'elf', 'jvm', 'pdb', 'pe', 'portablepdb', 'sourcebundle', 'wasm'.
 - **no_unwind**: Optional. Do not scan for stack unwinding information. Specify this flag for builds with disabled FPO, or when stackwalking occurs on the device. This usually excludes executables and dynamic libraries. They might still be uploaded, if they contain additional processable information (see other flags).
 - **no_debug**: Optional. Do not scan for debugging information. This will usually exclude debug companion files. They might still be uploaded, if they contain additional processable information (see other flags).
 - **no_sources**: Optional. Do not scan for source information. This will usually exclude source bundle files. They might still be uploaded, if they contain additional processable information (see other flags).
 - **id**: Optional. Search for specific debug identifiers.
 - **require_all**: Optional. Errors if not all identifiers specified with --id could be found.
-- **symbol_maps**: Optional. Path to BCSymbolMap files which are used to resolve hidden symbols in dSYM files downloaded from iTunes Connect. This requires the dsymutil tool to be available.
+- **symbol_maps**: Ignored. Sentry CLI v4 does not support BCSymbolMap files.
 - **derived_data**: Optional. Search for debug symbols in Xcode's derived data.
 - **no_zips**: Optional. Do not search in ZIP files.
 - **no_upload**: Optional. Disable the actual upload. This runs all steps for the processing but does not trigger the upload. This is useful if you just want to verify the setup or skip the upload in tests.
 - **include_sources**: Optional. Include sources from the local file system and upload them as source bundles.
-- **wait**: Optional. Wait for the server to fully process uploaded files. Errors can only be displayed if --wait or --wait-for is specified, but this will significantly slow down the upload process.
-- **wait_for**: Optional. Wait for the server to fully process uploaded files, but at most for the given number of seconds. Errors can only be displayed if --wait or --wait-for is specified, but this will significantly slow down the upload process.
+- **wait**: Optional. Wait for the server to fully process uploaded files. Errors can only be displayed if `wait` or `wait_for` is specified, but this will significantly slow down the upload process. By default, the plugin does not wait.
+- **wait_for**: Optional. Wait for the server to fully process uploaded files, but at most for the given number of seconds. `0` does not wait.
 - **il2cpp_mapping**: Optional. Compute il2cpp line mappings and upload them along with sources.
 
 ### Uploading Builds
@@ -154,18 +154,17 @@ sentry_upload_sourcemap(
   app_identifier: '...', # pass in the bundle_identifer of your app
   build: '...', # Optionally pass in the build number of your app
   dist: '...', # optional distribution of the release usually the buildnumber
-  sourcemap: ['main.jsbundle', 'main.jsbundle.map'], # Sourcemap(s) to upload. Path(s) can be a comma-separated string or an array of strings.
-  rewrite: true, # Rewrite the sourcemaps before upload (default: false)
+  sourcemap: ['main.jsbundle', 'main.jsbundle.map'], # Directories, or JS files and their sourcemaps. Path(s) can be a comma-separated string or an array of strings.
+  rewrite: true, # Inject debug IDs into the JS files and sourcemaps on disk before upload (default: false)
   url_prefix: '~/', # Optional. Sets a URL prefix in front of all files
-  url_suffix: '.map', # Optional. Sets a URL suffix to append to all filenames
-  note: 'Build from CI', # Optional. Adds a note to the uploaded artifact bundle
-  validate: true, # Optional. Enable basic sourcemap validation
-  decompress: true, # Optional. Enable files gzip decompression prior to upload
   wait: true, # Optional. Wait for the server to fully process uploaded files
-  wait_for: 60, # Optional. Wait for the server to fully process uploaded files, but at most for the given number of seconds
-  strict: true # Optional. Fail with a non-zero exit code if the specified source map file cannot be uploaded
+  wait_for: 60 # Optional. Wait for the server to fully process uploaded files, but at most for the given number of seconds
 )
 ```
+
+Sentry CLI v4 uploads a JS file only together with its sourcemap, and both must be in the same directory. Passing either file of a pair uploads both. A directory uploads every JS file with a sourcemap in it, filtered by `ext` (default: `js`, `cjs`, `mjs`, `jsbundle`, `bundle`).
+
+`url_suffix`, `note`, `validate`, `decompress`, `no_sourcemap_reference`, `debug_id_reference`, `bundle`, `bundle_sourcemap`, and `strict` have no Sentry CLI v4 equivalent. The action ignores them with a warning.
 
 ### Uploading Proguard Mapping File
 
@@ -193,9 +192,8 @@ sentry_set_commits(
   build: '...', # Optionally pass in the build number of your app
   auto: false, # enable completely automated commit management
   clear: false, # clear all current commits from the release
-  commit: '...', # commit spec, see `sentry-cli releases help set-commits` for more information
-  ignore_missing: false, # Optional boolean value: When the flag is set and the previous release commit was not found in the repository, will create a release with the default commits count (or the one specified with `--initial-depth`) instead of failing the command.
-  local: false, # Optional. Set commits of a release from local git
+  commit: '...', # commit spec, see `sentry release set-commits --help` for more information
+  local: false, # Optional. Set commits of a release from local git. This is the default when auto, clear, and commit are not set
   initial_depth: 20 # Optional. Set the number of commits of the initial release (default: 20)
 )
 ```
@@ -215,19 +213,21 @@ sentry_create_deploy(
   env: 'staging', # The environment for this deploy. Required.
   name: '...', # Optional human readable name
   deploy_url: '...', # Optional URL that points to the deployment
-  started: 1622630647, # Optional unix timestamp when the deployment started
-  finished: 1622630700, # Optional unix timestamp when the deployment finished
+  started: 1622630647, # Optional unix timestamp or ISO 8601 time when the deployment started
+  finished: 1622630700, # Optional unix timestamp or ISO 8601 time when the deployment finished
   time: 180 # Optional deployment duration in seconds. This can be specified alternatively to `started` and `finished`
 )
 ```
 
-### Specify custom sentry-cli path
+### Sentry CLI
 
-Starting with version `1.13.0`, the plugin bundles both macOS and Windows 64 bit executables of `sentry-cli`. You can also specify a custom `sentry-cli` path by adding `sentry_cli_path` to any action.
+The plugin runs [Sentry CLI](https://cli.sentry.dev) v4. The first action that needs it downloads the build for your machine from `downloads.sentry-cdn.com`, checks it against the SHA-256 that the plugin pins, and caches it in `${XDG_CACHE_HOME:-~/.cache}/fastlane-plugin-sentry/sentry-cli/<version>`. Builds exist for 64-bit macOS, Linux (glibc and musl), and Windows on x64 and arm64.
+
+To use your own Sentry CLI, for example on machines without internet access, add `sentry_cli_path` to any action. It must be Sentry CLI v4 (`sentry`), at least the version that the plugin pins.
 
 ### Checking the sentry-cli is installed
 
-Useful for checking that the sentry-cli is installed and meets the minimum version requirements before starting to build your app in your lane.
+Useful for checking that Sentry CLI is available, and downloading it if needed, before starting to build your app in your lane.
 
 ```ruby
 sentry_check_cli_installed()
@@ -235,13 +235,27 @@ sentry_check_cli_installed()
 
 ### Logging
 
-You can set the `sentry-cli` [configuration value](https://docs.sentry.io/product/cli/configuration/#configuration-values) `SENTRY_LOG_LEVEL` by adding `log_level` to any action. Supported values are 'trace', 'debug', 'info', 'warn' and 'error'.
+You can set the Sentry CLI environment variable `SENTRY_LOG_LEVEL` by adding `log_level` to any action. Supported values are 'trace', 'debug', 'info', 'warn' and 'error'.
 
 ## Issues and Feedback
 
 For any other issues and feedback about this plugin, please submit it to this repository.
 
 ## Migration Guide
+
+### Migrating from sentry-fastlane-plugin v2 to v3
+
+This version runs Sentry CLI v4 instead of sentry-cli v3. The actions and their parameters stay the same, but some behavior changes:
+
+- **Sentry CLI is downloaded, not bundled.** See [Sentry CLI](#sentry-cli). 32-bit Linux and Windows are no longer supported.
+- **`sentry_cli_path` must point to Sentry CLI v4.** The `sentry` binary replaces `sentry-cli`. To keep using sentry-cli v3, stay on sentry-fastlane-plugin 2.x.
+- **`sentry.properties` is not read.** Pass `auth_token`, `org_slug`, `project_slug`, and `url`, or set `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_URL`. `.sentryclirc` is still read, except its `[http]` proxy options. Use `HTTPS_PROXY` instead.
+- **`sentry_upload_sourcemap` needs each JS file next to its sourcemap.** Sentry CLI v4 uploads a JS file only with its sourcemap. With `rewrite: true`, Sentry CLI v4 injects debug IDs into the files on disk.
+- **Some parameters are ignored with a warning**, because Sentry CLI v4 has no equivalent:
+  - `sentry_upload_sourcemap`: `url_suffix`, `note`, `validate`, `decompress`, `no_sourcemap_reference`, `bundle`, `bundle_sourcemap`, and `strict`. `debug_id_reference` is what Sentry CLI v4 always does.
+  - `sentry_debug_files_upload`: `symbol_maps`. The `bcsymbolmap` type is gone, and `dxil` is new.
+  - `sentry_set_commits`: `ignore_missing`.
+- **Uploads still do not wait for processing by default.** The plugin passes `--no-wait` unless you set `wait` or `wait_for`.
 
 ### Migrating from sentry-fastlane-plugin v1 to v2
 

@@ -11,9 +11,9 @@ module Fastlane
         version = "#{version}+#{params[:build]}" if params[:build]
 
         command = [
-          "releases",
-          "new",
-          version
+          "release",
+          "create",
+          Helper::SentryHelper.release_arg(params, version)
         ]
         command.push("--finalize") if params[:finalize] == true
         command.push("--url").push(params[:release_url]) unless params[:release_url].nil?

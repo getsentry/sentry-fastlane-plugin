@@ -4,7 +4,7 @@ describe Fastlane do
       it "accepts app_identifier" do
         allow(CredentialsManager::AppfileConfig).to receive(:try_fetch_value).with(:app_identifier).and_return(false)
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "app.idf@1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "app.idf@1.0", "--local"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
@@ -16,7 +16,7 @@ describe Fastlane do
       it "accepts build" do
         allow(CredentialsManager::AppfileConfig).to receive(:try_fetch_value).with(:app_identifier).and_return(false)
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0+123"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0+123", "--local"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
@@ -27,7 +27,7 @@ describe Fastlane do
 
       it "does not prepend app_identifier if not specified" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
@@ -37,7 +37,7 @@ describe Fastlane do
 
       it "includes --auto when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0", "--auto"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--auto"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
@@ -48,7 +48,7 @@ describe Fastlane do
 
       it "omits --auto when not present" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
         described_class.new.parse("lane :test do
             sentry_set_commits(
               version: '1.0')
@@ -57,7 +57,7 @@ describe Fastlane do
 
       it "omits --auto when false" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
         described_class.new.parse("lane :test do
             sentry_set_commits(
               version: '1.0',
@@ -67,7 +67,7 @@ describe Fastlane do
 
       it "includes --clear when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0", "--clear"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--clear"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
@@ -78,7 +78,7 @@ describe Fastlane do
 
       it "omits --clear when not present" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
         described_class.new.parse("lane :test do
             sentry_set_commits(
               version: '1.0')
@@ -87,7 +87,7 @@ describe Fastlane do
 
       it "omits --clear when false" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
         described_class.new.parse("lane :test do
             sentry_set_commits(
               version: '1.0',
@@ -97,7 +97,7 @@ describe Fastlane do
 
       it "includes --commit when given" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0", "--commit", "abc"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--commit", "abc"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
@@ -108,16 +108,17 @@ describe Fastlane do
 
       it "omits --commit when not not given" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
         described_class.new.parse("lane :test do
             sentry_set_commits(
               version: '1.0')
         end").runner.execute(:test)
       end
 
-      it "includes --ignore-missing when true" do
+      it "warns that ignore_missing is ignored" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0", "--ignore-missing"]).and_return(true)
+        expect(Fastlane::UI).to receive(:important).with("`ignore_missing` has no equivalent in Sentry CLI v4, so it is ignored.")
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
@@ -126,18 +127,19 @@ describe Fastlane do
         end").runner.execute(:test)
       end
 
-      it "omits --ignore-missing when not present" do
+      it "defaults to --local when no mode is given" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
         described_class.new.parse("lane :test do
             sentry_set_commits(
               version: '1.0')
         end").runner.execute(:test)
       end
 
-      it "omits --ignore-missing when false" do
+      it "does not warn when ignore_missing is false" do
+        expect(Fastlane::UI).not_to receive(:important)
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
         described_class.new.parse("lane :test do
             sentry_set_commits(
               version: '1.0',
@@ -147,7 +149,7 @@ describe Fastlane do
 
       it "includes --local when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0", "--local"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
@@ -158,7 +160,7 @@ describe Fastlane do
 
       it "includes --initial-depth if present" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["releases", "set-commits", "1.0", "--initial-depth", 50]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["release", "set-commits", "1.0", "--local", "--initial-depth", 50]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_set_commits(
