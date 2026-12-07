@@ -4,7 +4,7 @@
 
 ### Breaking Changes
 
-The plugin now runs [Sentry CLI v4](https://cli.sentry.dev) instead of sentry-cli v3. See the [migration guide](https://github.com/getsentry/sentry-fastlane-plugin#migrating-from-sentry-fastlane-plugin-v2-to-v3):
+The plugin now runs [Sentry CLI v4](https://cli.sentry.dev) instead of sentry-cli v3 ([#575](https://github.com/getsentry/sentry-fastlane-plugin/pull/575)). See the [migration guide](https://github.com/getsentry/sentry-fastlane-plugin#migrating-from-sentry-fastlane-plugin-v2-to-v3):
 
 - **Sentry CLI is downloaded, not bundled**: The first action that needs Sentry CLI downloads the build for the host from `downloads.sentry-cdn.com`, checks its pinned SHA-256, and caches it in `${XDG_CACHE_HOME:-~/.cache}/fastlane-plugin-sentry/sentry-cli/<version>`. The gem no longer ships binaries. 32-bit Linux and Windows are no longer supported. Use `sentry_cli_path` on machines without internet access.
 - **`sentry_cli_path` must point to Sentry CLI v4** (`sentry`), at least the pinned version. To keep using sentry-cli v3, stay on 2.x.
