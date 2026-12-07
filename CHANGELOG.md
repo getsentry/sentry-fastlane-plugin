@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump CLI from v3.8.2 to v3.8.3 ([#573](https://github.com/getsentry/sentry-fastlane-plugin/pull/573))
+  - [changelog](https://github.com/getsentry/sentry-cli/blob/master/CHANGELOG.md#383)
+  - [diff](https://github.com/getsentry/sentry-cli/compare/3.8.2...3.8.3)
+
 ## 2.8.2
 
 ### Fixes
