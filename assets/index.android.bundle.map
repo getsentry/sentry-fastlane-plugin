@@ -1,0 +1,1 @@
+{"version":3,"sources":["index.js"],"sourcesContent":["console.log(\"Hello from Sentry\");\n"],"names":["console","log"],"mappings":"AAAAA,QAAQC,IAAI"}

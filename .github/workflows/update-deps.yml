@@ -19,10 +19,6 @@ jobs:
   update-cli:
     name: Update CLI
     runs-on: ubuntu-26.04
-    outputs:
-      originalTag: ${{ steps.updater.outputs.originalTag }}
-      latestTag: ${{ steps.updater.outputs.latestTag }}
-      prBranch: ${{ steps.updater.outputs.prBranch }}
     steps:
       - name: Generate GitHub App Token
         id: app_token
@@ -31,45 +27,13 @@ jobs:
           app-id: ${{ vars.SENTRY_FASTLANE_PLUGIN_UPDATER_GITHUB_APP_ID }}
           private-key: ${{ secrets.SENTRY_FASTLANE_PLUGIN_UPDATER_GITHUB_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-      - id: updater
-        uses: getsentry/github-workflows/updater@36529d71129a14967bea1fb81bcaf2a5943cf877 # v3.5.0
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: getsentry/github-workflows/updater@36529d71129a14967bea1fb81bcaf2a5943cf877 # v3.5.0
         with:
-          path: script/sentry-cli.properties
+          path: script/update-cli.ps1
           name: CLI
+          pattern: "^cli@(?<version>[0-9.]+)$"
+          changelog-path: packages/cli/CHANGELOG.md
           api-token: ${{ steps.app_token.outputs.token }}
-
-  update-binaries:
-    name: Update Binaries
-    runs-on: ubuntu-26.04
-    needs: update-cli
-    if: needs.update-cli.outputs.originalTag != needs.update-cli.outputs.latestTag
-    steps:
-      - name: Generate GitHub App Token
-        id: app_token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          app-id: ${{ vars.SENTRY_FASTLANE_PLUGIN_UPDATER_GITHUB_APP_ID }}
-          private-key: ${{ secrets.SENTRY_FASTLANE_PLUGIN_UPDATER_GITHUB_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-      - name: Checkout PR branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.update-cli.outputs.prBranch }}
-          token: ${{ steps.app_token.outputs.token }}
-      - name: Download latest binaries.
-        run: script/sentry-cli-download.sh
-      - name: Resolve bot user ID for noreply email
-        id: bot_user
-        env:
-          GH_TOKEN: ${{ steps.app_token.outputs.token }}
-        run: |
-          BOT_ID=$(gh api "users/${{ steps.app_token.outputs.app-slug }}%5Bbot%5D" --jq .id)
-          echo "id=${BOT_ID}" >> "${GITHUB_OUTPUT}"
-      - name: Commit latest binaries.
-        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
-        with:
-          branch: ${{ needs.update-cli.outputs.prBranch }}
-          commit_message: bump bundled binaries
-          commit_author: "${{ steps.app_token.outputs.app-slug }}[bot] <${{ steps.bot_user.outputs.id }}+${{ steps.app_token.outputs.app-slug }}[bot]@users.noreply.github.com>"
-          commit_user_name: "${{ steps.app_token.outputs.app-slug }}[bot]"
-          commit_user_email: "${{ steps.bot_user.outputs.id }}+${{ steps.app_token.outputs.app-slug }}[bot]@users.noreply.github.com"

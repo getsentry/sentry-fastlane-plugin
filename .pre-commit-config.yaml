@@ -28,12 +28,6 @@ repos:
       - id: check-github-workflows
         args: [--verbose]
 
-  - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
-    hooks:
-      - id: shellcheck
-        files: ^(script/|bin/).*\.(sh|bash)$
-
   - repo: local
     hooks:
       - id: format-markdown

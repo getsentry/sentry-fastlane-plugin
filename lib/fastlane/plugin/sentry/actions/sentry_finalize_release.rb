@@ -11,12 +11,12 @@ module Fastlane
         version = "#{version}+#{params[:build]}" if params[:build]
 
         command = [
-          "releases",
+          "release",
           "finalize",
-          version
+          Helper::SentryHelper.release_arg(params, version)
         ]
         command.push("--url").push(params[:release_url]) unless params[:release_url].nil?
-        command.push("--released").push(params[:released]) unless params[:released].nil?
+        command.push("--released").push(Helper::SentryHelper.iso8601(params[:released])) unless params[:released].nil?
 
         Helper::SentryHelper.call_sentry_cli(params, command)
         UI.success("Successfully finalized release: #{version}")
@@ -54,7 +54,7 @@ module Fastlane
                                        description: "Optional URL to the release for information purposes",
                                        optional: true),
           FastlaneCore::ConfigItem.new(key: :released,
-                                       description: "Set the release time. Defaults to the current time if not provided",
+                                       description: "Set the release time as a unix timestamp or ISO 8601 time. Defaults to the current time if not provided",
                                        optional: true)
         ]
       end

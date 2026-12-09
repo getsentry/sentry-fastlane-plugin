@@ -3,7 +3,7 @@ module Fastlane
     class SentryCheckCliInstalledAction < Action
       def self.run(params)
         Helper::SentryHelper.find_and_check_sentry_cli_path!(params)
-        UI.success("Successfully checked that sentry-cli is installed")
+        UI.success("Successfully checked that Sentry CLI is installed")
       end
 
       #####################################################
@@ -11,13 +11,14 @@ module Fastlane
       #####################################################
 
       def self.description
-        "Checks that sentry-cli with the correct version is installed"
+        "Checks that Sentry CLI with the correct version is installed"
       end
 
       def self.details
         [
-          "This action checks that the senty-cli is installed and meets the mimum verson requirements.",
-          "You can use it at the start of your lane to ensure that sentry-cli is correctly installed."
+          "This action checks that the Sentry CLI given by `sentry_cli_path` meets the minimum version requirements,",
+          "or downloads Sentry CLI if `sentry_cli_path` is not set.",
+          "You can use it at the start of your lane to ensure that Sentry CLI is correctly installed."
         ].join(" ")
       end
 

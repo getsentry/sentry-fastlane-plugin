@@ -3,7 +3,7 @@ describe Fastlane do
     describe "debug-files upload" do
       it "includes --path if present" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -14,7 +14,7 @@ describe Fastlane do
 
       it "supports mupltiple paths as array" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "fixture-path-2"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "fixture-path-2", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -25,7 +25,7 @@ describe Fastlane do
 
       it "supports mupltiple paths as comma seperated values" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "fixture-path-2"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "fixture-path-2", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -36,7 +36,7 @@ describe Fastlane do
 
       it "includes --path fallback if not present" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "."]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", ".", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -53,7 +53,7 @@ describe Fastlane do
         Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::DSYM_OUTPUT_PATH] = mock_dsym_path
 
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", mock_dsym_path]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", mock_dsym_path, "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -69,7 +69,7 @@ describe Fastlane do
         Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::DSYM_OUTPUT_PATH] = ''
 
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "."]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", ".", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -85,7 +85,7 @@ describe Fastlane do
         Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::DSYM_OUTPUT_PATH] = nil
 
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "."]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", ".", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -103,7 +103,7 @@ describe Fastlane do
         Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::DSYM_OUTPUT_PATH] = mock_dsym_path
 
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", explicit_path]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", explicit_path, "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -115,7 +115,7 @@ describe Fastlane do
 
       it "includes --type for value dsym" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "dsym"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "dsym", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -127,7 +127,7 @@ describe Fastlane do
 
       it "includes --type for value elf" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "elf"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "elf", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -139,7 +139,7 @@ describe Fastlane do
 
       it "includes --type for value breakpad" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "breakpad"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "breakpad", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -151,7 +151,7 @@ describe Fastlane do
 
       it "includes --type for value pdb" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "pdb"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "pdb", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -163,7 +163,7 @@ describe Fastlane do
 
       it "includes --type for value pe" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "pe"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "pe", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -175,7 +175,7 @@ describe Fastlane do
 
       it "includes --type for value sourcebundle" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "sourcebundle"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "sourcebundle", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -185,21 +185,21 @@ describe Fastlane do
         end").runner.execute(:test)
       end
 
-      it "includes --type for value bcsymbolmap" do
+      it "includes --type for value dxil" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "bcsymbolmap"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "dxil", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
               path: 'fixture-path',
-              type: 'bcsymbolmap'
+              type: 'dxil'
             )
         end").runner.execute(:test)
       end
 
       it "includes --type for value jvm" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "jvm"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "jvm", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -211,7 +211,7 @@ describe Fastlane do
 
       it "includes --type for value portablepdb" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "portablepdb"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "portablepdb", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -223,7 +223,7 @@ describe Fastlane do
 
       it "includes --type for value wasm" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "wasm"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--type", "wasm", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -248,7 +248,7 @@ describe Fastlane do
 
       it "includes --no_unwind when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-unwind"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-unwind", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -260,7 +260,7 @@ describe Fastlane do
 
       it "includes --no_debug when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-debug"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-debug", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -272,7 +272,7 @@ describe Fastlane do
 
       it "includes --no_sources when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-sources"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-sources", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -284,7 +284,7 @@ describe Fastlane do
 
       it "includes --id if present" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--id", "fixture-id"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--id", "fixture-id", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -296,7 +296,7 @@ describe Fastlane do
 
       it "includes --require_all when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--require-all"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--require-all", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -306,9 +306,10 @@ describe Fastlane do
         end").runner.execute(:test)
       end
 
-      it "includes --symbol_maps if present" do
+      it "warns that symbol_maps is ignored" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--symbol-maps", "fixture-symbol_maps"]).and_return(true)
+        expect(Fastlane::UI).to receive(:important).with("`symbol_maps` has no equivalent in Sentry CLI v4, so it is ignored.")
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -320,7 +321,7 @@ describe Fastlane do
 
       it "includes --derived_data when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--derived-data"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--derived-data", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -332,7 +333,7 @@ describe Fastlane do
 
       it "includes --no_zips when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-zips"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-zips", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -344,7 +345,7 @@ describe Fastlane do
 
       it "includes --no_upload when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-upload"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-upload", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -356,7 +357,7 @@ describe Fastlane do
 
       it "includes --include_sources when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--include-sources"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--include-sources", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -368,7 +369,7 @@ describe Fastlane do
 
       it "dont include --include_sources when false" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -390,9 +391,21 @@ describe Fastlane do
         end").runner.execute(:test)
       end
 
-      it "includes --wait_for if present" do
+      it "passes --no-wait for a zero wait_for" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--wait-for", 60]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--no-wait"]).and_return(true)
+
+        described_class.new.parse("lane :test do
+            sentry_debug_files_upload(
+              path: 'fixture-path',
+              wait_for: 0
+            )
+        end").runner.execute(:test)
+      end
+
+      it "includes --wait=<seconds> for wait_for" do
+        expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--wait=60"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(
@@ -404,7 +417,7 @@ describe Fastlane do
 
       it "includes --il2cpp_mapping when true" do
         expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
-        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--il2cpp-mapping"]).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(anything, ["debug-files", "upload", "fixture-path", "--il2cpp-mapping", "--no-wait"]).and_return(true)
 
         described_class.new.parse("lane :test do
             sentry_debug_files_upload(

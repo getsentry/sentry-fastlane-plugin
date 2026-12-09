@@ -5,7 +5,7 @@ module Fastlane
         [
           FastlaneCore::ConfigItem.new(key: :sentry_cli_path,
                                        env_name: "SENTRY_CLI_PATH",
-                                       description: "Path to your sentry-cli. Defaults to `which sentry-cli`",
+                                       description: "Path to a Sentry CLI v4 binary. Defaults to a Sentry CLI that the plugin downloads and caches in ~/.cache/fastlane-plugin-sentry",
                                        optional: true,
                                        verify_block: proc do |value|
                                          UI.user_error! "'#{value}' is not executable" unless FastlaneCore::Helper.executable?(value)
@@ -71,7 +71,11 @@ module Fastlane
           unless has_auth_token
             UI.user_error!("No authentication token found for SentryAction given, pass using `auth_token: 'token'`")
           end
-          ENV['SENTRY_AUTH_TOKEN'] = auth_token unless auth_token.to_s.empty?
+          unless auth_token.to_s.empty?
+            ENV['SENTRY_AUTH_TOKEN'] = auth_token
+            # Like v3's `--auth-token`, the token wins over a login stored by `sentry auth login`
+            ENV['SENTRY_FORCE_ENV_TOKEN'] = '1'
+          end
         end
 
         if has_org && has_project

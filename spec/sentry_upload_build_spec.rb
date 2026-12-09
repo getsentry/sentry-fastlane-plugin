@@ -650,7 +650,7 @@ describe Fastlane do
           ).ordered.and_return(true)
           expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(
             anything,
-            ["debug-files", "upload", a_string_ending_with("/assets/SwiftExample.app.dSYM.zip"), "--type", "dsym"]
+            ["debug-files", "upload", a_string_ending_with("/assets/SwiftExample.app.dSYM.zip"), "--type", "dsym", "--no-wait"]
           ).ordered.and_return(true)
 
           described_class.new.parse("lane :test do
@@ -692,11 +692,11 @@ describe Fastlane do
           ).ordered.and_return(true)
           expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(
             anything,
-            ["debug-files", "upload", a_string_ending_with("/assets/Test.app.dSYM"), "--type", "dsym"]
+            ["debug-files", "upload", a_string_ending_with("/assets/Test.app.dSYM"), "--type", "dsym", "--no-wait"]
           ).ordered.and_return(true)
           expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).with(
             anything,
-            ["debug-files", "upload", a_string_ending_with("/assets/dSYMs"), "--type", "dsym"]
+            ["debug-files", "upload", a_string_ending_with("/assets/dSYMs"), "--type", "dsym", "--no-wait"]
           ).ordered.and_return(true)
 
           described_class.new.parse("lane :test do
