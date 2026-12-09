@@ -1,0 +1,27 @@
+name: Validate Renovate
+
+on:
+  pull_request:
+    paths:
+      - "renovate.json"
+      - ".github/workflows/validate-renovate.yml"
+
+permissions:
+  contents: read
+
+# Only the latest revision of a pull request needs validation.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Renovate Config
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate Renovate configuration
+        uses: philprime/renovate-validator-action@ed138896bb0c614c8127a2069829d81581258bbb # v0.0.2
+        timeout-minutes: 5
