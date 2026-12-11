@@ -156,6 +156,16 @@ describe Fastlane do
           expect(extract(cli_output("- ./build/App.apk (#{url})"))).to eq(url)
         end
 
+        # Self-hosted Sentry 25.8.0 to 26.1.x returns /preprod/<project>/<id>.
+        it "reads the older /preprod/<project>/ URL" do
+          url = 'https://sentry.internal/organizations/test-org/preprod/test-project/42'
+          expect(extract(cli_output("- ./build/App.apk (#{url})"))).to eq(url)
+        end
+
+        it "returns nil when the URL is not a build URL" do
+          expect(extract(cli_output("- ./build/App.ipa (https://test-org.sentry.io/issues/42)"))).to be_nil
+        end
+
         # Sentry CLI v4 prints a markdown table instead; reading it needs its --json output.
         it "returns nil for Sentry CLI v4 table output" do
           output = "| **./build/App.ipa** | https://test-org.sentry.io/preprod/size/42 |"
