@@ -2,6 +2,10 @@
 
 ## 2.8.3
 
+### Features
+
+- `sentry_upload_build` prints the URL of the uploaded build and sets it as `SharedValues::SENTRY_BUILD_URL` in the lane context ([#574](https://github.com/getsentry/sentry-fastlane-plugin/pull/574))
+
 ### Dependencies
 
 - Bump CLI from v3.8.2 to v3.8.4 ([#573](https://github.com/getsentry/sentry-fastlane-plugin/pull/573), [#576](https://github.com/getsentry/sentry-fastlane-plugin/pull/576))
