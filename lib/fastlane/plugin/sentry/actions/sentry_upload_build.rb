@@ -214,9 +214,10 @@ module Fastlane
         dsym_paths
       end
 
-      # sentry-cli prints the uploaded build as "- <path> (<url>)". It has no JSON output for build uploads.
+      # sentry-cli prints the uploaded build as "- <path> (<url>)" on the last line of its output and has no JSON
+      # output for build uploads. Matching only at the end keeps a URL in parentheses inside the path from being read.
       def self.extract_build_url(output)
-        output.to_s[%r{\((https?://[^\s()]+)\)}, 1]
+        output.to_s[%r{ \((https?://[^\s()]+)\)\z}, 1]
       end
 
       def self.upload_dsyms(params, dsym_paths)
