@@ -217,9 +217,11 @@ module Fastlane
       # sentry-cli prints the uploaded build as "- <path> (<url>)" on the last line of its output and has no JSON
       # output for build uploads. Matching only at the end keeps a URL in parentheses inside the path from being read.
       # Requiring "/preprod/" rejects any other URL. Sentry has put it in build URLs since it first returned them;
-      # the segment after it has changed, so it is not matched.
+      # the segment after it has changed, so it is not matched. It is checked outside the regex because putting it
+      # between two unbounded character runs makes matching quadratic on Ruby versions before 3.2.
       def self.extract_build_url(output)
-        output.to_s[%r{ \((https?://[^\s()]+/preprod/[^\s()]+)\)\z}, 1]
+        url = output.to_s[%r{ \((https?://[^\s()]+)\)\z}, 1]
+        url if url&.include?('/preprod/')
       end
 
       def self.upload_dsyms(params, dsym_paths)
