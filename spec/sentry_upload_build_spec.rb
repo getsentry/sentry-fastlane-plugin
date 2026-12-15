@@ -74,6 +74,114 @@ describe Fastlane do
         end").runner.execute(:test)
       end
 
+      it "sets SENTRY_BUILD_URL from sentry-cli output" do
+        mock_path = './assets/Test.xcarchive'
+        build_url = 'https://test-org.sentry.io/preprod/size/42'
+        # call_sentry_cli joins output lines without a separator
+        cli_output = "Successfully uploaded 1 file to Sentry- #{mock_path} (#{build_url})"
+
+        allow(File).to receive(:exist?).with(mock_path).and_return(true)
+        allow(File).to receive(:extname).with(mock_path).and_return('.xcarchive')
+
+        expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).and_return(cli_output)
+        allow(Fastlane::UI).to receive(:success)
+        expect(Fastlane::UI).to receive(:success).with("Build URL: #{build_url}")
+
+        result = described_class.new.parse("lane :test do
+          sentry_upload_build(
+            auth_token: 'test-token',
+            org_slug: 'test-org',
+            project_slug: 'test-project',
+            xcarchive_path: '#{mock_path}')
+        end").runner.execute(:test)
+
+        expect(Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::SENTRY_BUILD_URL]).to eq(build_url)
+        expect(result).to be_nil
+      end
+
+      it "clears SENTRY_BUILD_URL when sentry-cli output has no build URL" do
+        mock_path = './assets/Test.xcarchive'
+        Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::SENTRY_BUILD_URL] = 'https://test-org.sentry.io/preprod/size/1'
+
+        allow(File).to receive(:exist?).with(mock_path).and_return(true)
+        allow(File).to receive(:extname).with(mock_path).and_return('.xcarchive')
+
+        expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
+        expect(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli).and_return("Successfully uploaded 3 files to Sentry")
+
+        described_class.new.parse("lane :test do
+          sentry_upload_build(
+            auth_token: 'test-token',
+            org_slug: 'test-org',
+            project_slug: 'test-project',
+            xcarchive_path: '#{mock_path}')
+        end").runner.execute(:test)
+
+        expect(Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::SENTRY_BUILD_URL]).to be_nil
+      end
+
+      describe "extract_build_url" do
+        # call_sentry_cli strips each output line and joins them without a separator
+        def cli_output(build_line)
+          "Successfully uploaded 1 file to Sentry#{build_line}"
+        end
+
+        def extract(output)
+          Fastlane::Actions::SentryUploadBuildAction.extract_build_url(output)
+        end
+
+        it "reads the URL when the path has spaces and parentheses" do
+          url = 'https://test-org.sentry.io/preprod/size/42'
+          expect(extract(cli_output("- /Users/me/My App (Prod)/build/App.ipa (#{url})"))).to eq(url)
+        end
+
+        it "reads the build URL, not a URL inside the path" do
+          url = 'https://test-org.sentry.io/preprod/size/42'
+          expect(extract(cli_output("- /tmp/(https://example.com)/App.ipa (#{url})"))).to eq(url)
+        end
+
+        it "reads the URL for a Windows path" do
+          url = 'https://test-org.sentry.io/preprod/size/42'
+          expect(extract(cli_output("- C:/Users/me/build/App.apk (#{url})"))).to eq(url)
+        end
+
+        it "reads a self-hosted URL with http and a port" do
+          url = 'http://sentry.internal:9000/organizations/test-org/preprod/size/42'
+          expect(extract(cli_output("- ./build/App.apk (#{url})"))).to eq(url)
+        end
+
+        it "reads a self-hosted URL served under a sub-path" do
+          url = 'https://example.com/sentry/organizations/test-org/preprod/size/42'
+          expect(extract(cli_output("- ./build/App.apk (#{url})"))).to eq(url)
+        end
+
+        # Self-hosted Sentry 25.8.0 to 26.1.x returns /preprod/<project>/<id>.
+        it "reads the older /preprod/<project>/ URL" do
+          url = 'https://sentry.internal/organizations/test-org/preprod/test-project/42'
+          expect(extract(cli_output("- ./build/App.apk (#{url})"))).to eq(url)
+        end
+
+        it "returns nil when the URL is not a build URL" do
+          expect(extract(cli_output("- ./build/App.ipa (https://test-org.sentry.io/issues/42)"))).to be_nil
+        end
+
+        # Sentry CLI v4 prints a markdown table instead; reading it needs its --json output.
+        it "returns nil for Sentry CLI v4 table output" do
+          output = "| **./build/App.ipa** | https://test-org.sentry.io/preprod/size/42 |"
+          expect(extract(output)).to be_nil
+        end
+
+        it "returns nil when the URL is styled with ANSI codes" do
+          output = cli_output("\e[32m- ./build/App.ipa (https://test-org.sentry.io/preprod/size/42)\e[0m")
+          expect(extract(output)).to be_nil
+        end
+
+        it "returns nil when the URL is not in parentheses" do
+          expect(extract(cli_output("- ./build/App.ipa https://test-org.sentry.io/preprod/size/42"))).to be_nil
+        end
+      end
+
       it "uses SharedValues::XCODEBUILD_ARCHIVE as default if xcarchive_path is not provided" do
         require 'fastlane'
         mock_path = './assets/Test.xcarchive'
@@ -597,6 +705,39 @@ describe Fastlane do
               ipa_path: '#{mock_ipa_path}',
               dsym_path: '#{mock_dsym_path}')
           end").runner.execute(:test)
+        end
+
+        it "sets SENTRY_BUILD_URL before the dSYM upload" do
+          mock_ipa_path = './assets/Test.ipa'
+          mock_dsym_path = './assets/SwiftExample.app.dSYM.zip'
+          build_url = 'https://test-org.sentry.io/preprod/size/42'
+
+          Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::XCODEBUILD_ARCHIVE] = nil
+          allow(File).to receive(:exist?).and_call_original
+          allow(File).to receive(:exist?).with(mock_ipa_path).and_return(true)
+          allow(File).to receive(:exist?).with(mock_dsym_path).and_return(true)
+          allow(File).to receive(:extname).and_call_original
+          allow(File).to receive(:extname).with(mock_ipa_path).and_return('.ipa')
+
+          expect(Fastlane::Helper::SentryConfig).to receive(:parse_api_params).and_return(true)
+          allow(Fastlane::Helper::SentryHelper).to receive(:call_sentry_cli) do |_params, command|
+            raise "dSYM upload failed" if command[0] == "debug-files"
+
+            "- #{mock_ipa_path} (#{build_url})"
+          end
+
+          expect do
+            described_class.new.parse("lane :test do
+              sentry_upload_build(
+                auth_token: 'test-token',
+                org_slug: 'test-org',
+                project_slug: 'test-project',
+                ipa_path: '#{mock_ipa_path}',
+                dsym_path: '#{mock_dsym_path}')
+            end").runner.execute(:test)
+          end.to raise_error("dSYM upload failed")
+
+          expect(Fastlane::Actions.lane_context[Fastlane::Actions::SharedValues::SENTRY_BUILD_URL]).to eq(build_url)
         end
 
         it "skips missing dSYM paths" do
