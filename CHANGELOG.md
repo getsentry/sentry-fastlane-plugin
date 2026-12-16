@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.9.0
+
+### New Features ✨
+
+- (upload_build) Set the uploaded build URL in the lane context by @runningcode with @claude in [#574](https://github.com/getsentry/sentry-fastlane-plugin/pull/574)
+
+### Documentation 📚
+
+- (changelog) Remove #574 entry from released 2.8.3 section by @philprime with @sentry-junior in [#596](https://github.com/getsentry/sentry-fastlane-plugin/pull/596)
+- Update test badge link in README.md by @philprime in [#590](https://github.com/getsentry/sentry-fastlane-plugin/pull/590)
+
+### Internal Changes 🔧
+
+#### Deps
+
+- Bump stefanzweifel/git-auto-commit-action from 7.2.1 to 7.3.1 by @dependabot in [#593](https://github.com/getsentry/sentry-fastlane-plugin/pull/593)
+- Bump ruby/setup-ruby from 1.348.0 to 1.349.0 by @dependabot in [#594](https://github.com/getsentry/sentry-fastlane-plugin/pull/594)
+- Update dependency fastlane to v2.242.0 by @renovate in [#584](https://github.com/getsentry/sentry-fastlane-plugin/pull/584)
+- Update dependency pry to v0.16.1 by @renovate in [#583](https://github.com/getsentry/sentry-fastlane-plugin/pull/583)
+
+#### Other
+
+- Configure Renovate by @renovate in [#582](https://github.com/getsentry/sentry-fastlane-plugin/pull/582)
+
 ## 2.8.3
 
 ### Dependencies
